@@ -1,12 +1,14 @@
-﻿using System.Diagnostics;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 
 namespace CalculatorLibrary
 {
+    public record Calculation(int index, string Operation, double Result);
+
     public class Calculator
     {
         JsonWriter writer;
         readonly string previousCalculationsFile = "calculator.json";
+        List<Calculation> previousOperations = [];
 
         public Calculator()
         {
@@ -17,6 +19,20 @@ namespace CalculatorLibrary
             writer.WriteStartObject();
             writer.WritePropertyName("Operations");
             writer.WriteStartArray();
+        }
+
+        public double GetUserInput()
+        {
+            string? numInput = Console.ReadLine();
+
+            double cleanNum = 0;
+            while (!double.TryParse(numInput, out cleanNum))
+            {
+                Console.Write("This is not valid input. Please enter a numeric value: ");
+                numInput = Console.ReadLine();
+            }
+
+            return cleanNum;
         }
 
         // CalculatorLibrary.cs
@@ -36,20 +52,32 @@ namespace CalculatorLibrary
                 case "a":
                     result = num1 + num2;
                     writer.WriteValue("Add");
+                    previousOperations.Add(
+                        new(previousOperations.Count, $"{num1}+{num2}={result}", result)
+                    );
                     break;
                 case "s":
                     result = num1 - num2;
                     writer.WriteValue("Subtract");
+                    previousOperations.Add(
+                        new(previousOperations.Count, $"{num1}-{num2}={result}", result)
+                    );
                     break;
                 case "m":
                     result = num1 * num2;
                     writer.WriteValue("Multiply");
+                    previousOperations.Add(
+                        new(previousOperations.Count, $"{num1}*{num2}={result}", result)
+                    );
                     break;
                 case "d":
                     // Ask the user to enter a non-zero divisor.
                     if (num2 != 0)
                     {
                         result = num1 / num2;
+                        previousOperations.Add(
+                            new(previousOperations.Count, $"{num1}/{num2}={result}", result)
+                        );
                     }
                     writer.WriteValue("Divide");
                     break;
@@ -92,21 +120,15 @@ namespace CalculatorLibrary
 
         public void DeletePreviousCalculations()
         {
-            if (File.Exists(previousCalculationsFile))
+            previousOperations = [];
+            Console.WriteLine("List deleted!");
+        }
+
+        public void ShowPreviousOperations()
+        {
+            foreach (Calculation item in previousOperations)
             {
-                try
-                {
-                    File.Delete(previousCalculationsFile);
-                    Console.WriteLine("File deleted successfully!");
-                }
-                catch
-                {
-                    Console.WriteLine("Something went wrong deleting the file");
-                }
-            }
-            else
-            {
-                Console.WriteLine("Nothing to delete. Please perform operations first.");
+                Console.WriteLine($"Index: {item.index}, Calculation: {item.Operation}");
             }
         }
     }
