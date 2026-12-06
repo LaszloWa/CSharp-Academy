@@ -1,0 +1,150 @@
+﻿using System.Globalization;
+using Microsoft.Data.Sqlite;
+
+namespace HabitLoggerLibrary
+{
+    /*
+    Methods needed:
+    - Create DB
+    - Read from DB
+    - Update DB
+    - Delete from DB
+    */
+    public class HabitLogger
+    {
+        static readonly string connectionString = "Data Source=habit-tracker.db";
+
+        public static void CreateTable()
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                SqliteCommand tableCmd = connection.CreateCommand();
+
+                tableCmd.CommandText = """
+                        CREATE TABLE IF NOT EXISTS drinking_water (
+                            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            Date TEXT,
+                            Quantity INTEGER
+                            )
+                    """;
+
+                tableCmd.ExecuteNonQuery();
+
+                connection.Close();
+            }
+        }
+
+        public static void GetUserInput()
+        {
+            Console.WriteLine("Welcome to your own Habit Logger!");
+            Console.WriteLine("Here you can track your habits. ");
+
+            bool exit = false;
+
+            while (exit == false)
+            {
+                Console.WriteLine("Main Menu");
+                Console.WriteLine("Pick one of the following options:");
+                Console.WriteLine("1. Log habit");
+                Console.WriteLine("2. View logged habits");
+                Console.WriteLine("3. Update an entry");
+                Console.WriteLine("4. Delete an entry");
+                Console.WriteLine("5. Delete all entries");
+                Console.WriteLine("6. Exit program");
+
+                string? userInput = Console.ReadLine();
+
+                switch (userInput)
+                {
+                    case "1":
+                    {
+                        LogHabit();
+                        break;
+                    }
+                    default:
+                    {
+                        Console.WriteLine("Invalid input, please try again.");
+                        break;
+                    }
+                }
+            }
+        }
+
+        internal static void LogHabit()
+        {
+            string date = GetDateInput();
+
+            int quantity = GetQuantityInput();
+
+            InsertRow(date, quantity);
+        }
+
+        internal static string GetDateInput()
+        {
+            Console.WriteLine(
+                "Please enter the date you want to log the habit on, in the format dd-mm-yy"
+            );
+
+            string? dateInput = Console.ReadLine();
+
+            while (
+                !DateTime.TryParseExact(
+                    dateInput,
+                    "dd-MM-yy",
+                    new CultureInfo("en-US"),
+                    DateTimeStyles.None,
+                    out _
+                )
+            )
+            {
+                Console.WriteLine(
+                    "Invalid date or format (Format: dd-mm-yy). Please enter a date in the correct format."
+                );
+                dateInput = Console.ReadLine();
+            }
+
+            return dateInput;
+        }
+
+        internal static int GetQuantityInput()
+        {
+            Console.WriteLine(
+                "Please enter the quantity you would like to log. Quantity has to be an integer (whole number, no decimals)."
+            );
+
+            string? quantityInput = Console.ReadLine();
+            int quantity;
+
+            while (!int.TryParse(quantityInput, out quantity))
+            {
+                Console.WriteLine(
+                    "Invalid quantity. The quantity needs to be an integer. Please try again."
+                );
+                quantityInput = Console.ReadLine();
+            }
+
+            return quantity;
+        }
+
+        internal static void InsertRow(string Date, int Quantity)
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                SqliteCommand tableCmd = connection.CreateCommand();
+
+                tableCmd.CommandText = $"""
+                        INSERT INTO drinking_water (Date, Quantity) 
+                        VALUES('{Date}', {Quantity})
+                    """;
+
+                tableCmd.ExecuteNonQuery();
+
+                connection.Close();
+            }
+        }
+    }
+}
