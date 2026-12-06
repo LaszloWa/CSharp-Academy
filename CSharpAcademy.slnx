@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/CalculatorApp/">
+    <Project Path="CalculatorApp/CalculatorLibrary/CalculatorLibrary.csproj" />
+  </Folder>
+  <Folder Name="/HabitLoggerApp/">
+    <Project Path="HabitLoggerApp/HabitLoggerLibrary/HabitLoggerLibrary.csproj" />
+  </Folder>
   <Project Path="CalculatorApp/Calculator/Calculator.csproj" />
-  <Project Path="CalculatorApp/CalculatorLibrary/CalculatorLibrary.csproj" />
+  <Project Path="HabitLoggerApp/HabitLogger/HabitLogger.csproj" />
 </Solution>

@@ -18,6 +18,14 @@
             "cwd": "${workspaceFolder}/CalculatorApp",
             "console": "integratedTerminal",
             "stopAtEntry": false
+        },
+        {
+            "name": "C#: Habit Logger Debug",
+            "type": "coreclr",
+            "request": "launch",
+            "program": "${workspaceFolder}/HabitLoggerApp/HabitLogger/bin/Debug/net11.0/HabitLogger.dll",
+            "cwd": "${workspaceFolder}/HabitLoggerApp/HabitLogger",
+            "console": "integratedTerminal"
         }
     ]
 }
