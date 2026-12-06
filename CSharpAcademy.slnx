@@ -7,4 +7,5 @@
   </Folder>
   <Project Path="CalculatorApp/Calculator/Calculator.csproj" />
   <Project Path="HabitLoggerApp/HabitLogger/HabitLogger.csproj" />
+  <Project Path="Math Game/Math Game.csproj" />
 </Solution>
