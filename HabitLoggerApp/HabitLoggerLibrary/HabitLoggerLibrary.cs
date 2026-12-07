@@ -38,6 +38,8 @@ namespace HabitLoggerLibrary
 
         public static void GetUserInput()
         {
+            Console.Clear();
+
             Console.WriteLine("Welcome to your own Habit Logger!");
             Console.WriteLine("Here you can track your habits. ");
 
@@ -45,7 +47,7 @@ namespace HabitLoggerLibrary
 
             while (exit == false)
             {
-                Console.WriteLine("Main Menu");
+                Console.WriteLine("\nMain Menu");
                 Console.WriteLine("Pick one of the following options:");
                 Console.WriteLine("1. Log habit");
                 Console.WriteLine("2. View logged habits");
@@ -53,6 +55,7 @@ namespace HabitLoggerLibrary
                 Console.WriteLine("4. Delete an entry");
                 Console.WriteLine("5. Delete all entries");
                 Console.WriteLine("6. Exit program");
+                Console.WriteLine("--------------------------\n");
 
                 string? userInput = Console.ReadLine();
 
@@ -61,6 +64,11 @@ namespace HabitLoggerLibrary
                     case "1":
                     {
                         LogHabit();
+                        break;
+                    }
+                    case "2":
+                    {
+                        ViewLoggedHabits();
                         break;
                     }
                     default:
@@ -142,6 +150,40 @@ namespace HabitLoggerLibrary
                     """;
 
                 tableCmd.ExecuteNonQuery();
+
+                connection.Close();
+            }
+        }
+
+        internal static void ViewLoggedHabits()
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                SqliteCommand tableCmd = connection.CreateCommand();
+
+                tableCmd.CommandText = $"""
+                        SELECT Id, Date, Quantity
+                        FROM drinking_water
+                    """;
+
+                var reader = tableCmd.ExecuteReader();
+
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        int id = reader.GetInt32(0);
+                        string date = reader.GetString(1);
+                        int quantity = reader.GetInt32(2);
+                        Console.WriteLine($"Id: {id}, Date: {date}, Quantity: {quantity}");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("No entries found.");
+                }
 
                 connection.Close();
             }
