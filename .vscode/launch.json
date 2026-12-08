@@ -23,6 +23,7 @@
             "name": "C#: Habit Logger Debug",
             "type": "coreclr",
             "request": "launch",
+            "preLaunchTask": "build-habit-logger",
             "program": "${workspaceFolder}/HabitLoggerApp/HabitLogger/bin/Debug/net11.0/HabitLogger.dll",
             "cwd": "${workspaceFolder}/HabitLoggerApp/HabitLogger",
             "console": "integratedTerminal"
