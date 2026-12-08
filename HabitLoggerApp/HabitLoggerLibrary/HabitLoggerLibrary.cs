@@ -54,7 +54,7 @@ namespace HabitLoggerLibrary
                 Console.WriteLine("3. Update an entry");
                 Console.WriteLine("4. Delete an entry");
                 Console.WriteLine("5. Delete all entries");
-                Console.WriteLine("6. Exit program");
+                Console.WriteLine("0. Exit program");
                 Console.WriteLine("--------------------------\n");
 
                 string? userInput = Console.ReadLine();
@@ -69,6 +69,21 @@ namespace HabitLoggerLibrary
                     case "2":
                     {
                         ViewLoggedHabits();
+                        break;
+                    }
+                    case "3":
+                    {
+                        UpdateEntry();
+                        break;
+                    }
+                    case "4":
+                    {
+                        DeleteEntry();
+                        break;
+                    }
+                    case "0":
+                    {
+                        exit = true;
                         break;
                     }
                     default:
@@ -186,6 +201,54 @@ namespace HabitLoggerLibrary
                 }
 
                 connection.Close();
+            }
+        }
+
+        internal static void UpdateEntry()
+        {
+            ViewLoggedHabits();
+
+            Console.WriteLine("Please enter the id of the entry you would like to update:");
+
+            string? idInput = Console.ReadLine();
+            int cleanIdInput;
+
+            while (!int.TryParse(idInput, out cleanIdInput))
+            {
+                Console.WriteLine("Invalid input. Please enter a valid id.");
+                idInput = Console.ReadLine();
+            }
+
+            string newDate = GetDateInput();
+
+            int newQuantity = GetQuantityInput();
+
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var sql =
+                    "UPDATE drinking_water SET Date = @date, Quantity = @quantity WHERE id = @id";
+
+                SqliteCommand tableCmd = connection.CreateCommand();
+                tableCmd.CommandText = sql;
+
+                tableCmd.Parameters.AddWithValue("@id", cleanIdInput);
+                tableCmd.Parameters.AddWithValue("@date", newDate);
+                tableCmd.Parameters.AddWithValue("@quantity", newQuantity);
+
+                var rowsUpdated = tableCmd.ExecuteNonQuery();
+
+                if (rowsUpdated == 0)
+                {
+                    Console.WriteLine(
+                        "Something went wrong updating the rows. Nothing was updated. Please try again."
+                    );
+                }
+                else
+                {
+                    Console.WriteLine($"Successfully updated entry with Id {cleanIdInput}");
+                }
             }
         }
     }
