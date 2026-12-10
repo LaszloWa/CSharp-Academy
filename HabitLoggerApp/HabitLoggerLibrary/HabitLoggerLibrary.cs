@@ -81,6 +81,11 @@ namespace HabitLoggerLibrary
                         DeleteEntry();
                         break;
                     }
+                    case "5":
+                    {
+                        DeleteAllEntries();
+                        break;
+                    }
                     case "0":
                     {
                         exit = true;
@@ -248,6 +253,90 @@ namespace HabitLoggerLibrary
                 else
                 {
                     Console.WriteLine($"Successfully updated entry with Id {cleanIdInput}");
+                }
+            }
+        }
+
+        internal static void DeleteEntry()
+        {
+            ViewLoggedHabits();
+
+            Console.WriteLine("Please enter the id of the entry you would like to delete:");
+
+            string? idInput = Console.ReadLine();
+            int cleanIdInput;
+
+            while (!int.TryParse(idInput, out cleanIdInput))
+            {
+                Console.WriteLine("Invalid input. Please enter a valid id.");
+                idInput = Console.ReadLine();
+            }
+
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var sql = "DELETE FROM drinking_water WHERE Id = @id";
+
+                SqliteCommand tableCmd = connection.CreateCommand();
+                tableCmd.CommandText = sql;
+
+                tableCmd.Parameters.AddWithValue("@id", cleanIdInput);
+
+                var rowsUpdated = tableCmd.ExecuteNonQuery();
+
+                if (rowsUpdated == 0)
+                {
+                    Console.WriteLine(
+                        "Something went wrong deleting the entry. Nothing was deleted. Please try again."
+                    );
+                }
+                else
+                {
+                    Console.WriteLine($"Successfully deleted entry with Id {cleanIdInput}");
+                }
+            }
+        }
+
+        internal static void DeleteAllEntries()
+        {
+            ViewLoggedHabits();
+
+            Console.WriteLine("Are you sure you want to delete all entries? yes/no");
+
+            string? input = Console.ReadLine();
+
+            while (input != "yes" && input != "no")
+            {
+                Console.WriteLine("Invalid input. Please enter either yes or no");
+                input = Console.ReadLine();
+            }
+
+            if (input == "no")
+            {
+                return;
+            }
+
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var sql = "DELETE FROM drinking_water";
+
+                SqliteCommand tableCmd = connection.CreateCommand();
+                tableCmd.CommandText = sql;
+
+                var rowsDeleted = tableCmd.ExecuteNonQuery();
+
+                if (rowsDeleted == 0)
+                {
+                    Console.WriteLine(
+                        "Something went wrong deleting all entries. Nothing was deleted. Please try again."
+                    );
+                }
+                else
+                {
+                    Console.WriteLine($"Successfully deleted all entries.");
                 }
             }
         }
