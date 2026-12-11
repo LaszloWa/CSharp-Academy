@@ -3,13 +3,8 @@ using Microsoft.Data.Sqlite;
 
 namespace HabitLoggerLibrary
 {
-    /*
-    Methods needed:
-    - Create DB
-    - Read from DB
-    - Update DB
-    - Delete from DB
-    */
+    using SqlParameters = KeyValuePair<string, object>[];
+
     public class HabitLogger
     {
         static readonly string connectionString = "Data Source=habit-tracker.db";
@@ -158,21 +153,12 @@ namespace HabitLoggerLibrary
 
         internal static void InsertRow(string Date, int Quantity)
         {
-            using (var connection = new SqliteConnection(connectionString))
-            {
-                connection.Open();
+            string sql = """
+                    INSERT INTO drinking_water (Date, Quantity) 
+                    VALUES(@date, @quantity)
+                """;
 
-                SqliteCommand tableCmd = connection.CreateCommand();
-
-                tableCmd.CommandText = $"""
-                        INSERT INTO drinking_water (Date, Quantity) 
-                        VALUES('{Date}', {Quantity})
-                    """;
-
-                tableCmd.ExecuteNonQuery();
-
-                connection.Close();
-            }
+            PerformDbOperation(sql, [new("@date", Date), new("@quantity", Quantity)]);
         }
 
         internal static void ViewLoggedHabits()
@@ -228,33 +214,12 @@ namespace HabitLoggerLibrary
 
             int newQuantity = GetQuantityInput();
 
-            using (var connection = new SqliteConnection(connectionString))
-            {
-                connection.Open();
+            var sql = "UPDATE drinking_water SET Date = @date, Quantity = @quantity WHERE id = @id";
 
-                var sql =
-                    "UPDATE drinking_water SET Date = @date, Quantity = @quantity WHERE id = @id";
-
-                SqliteCommand tableCmd = connection.CreateCommand();
-                tableCmd.CommandText = sql;
-
-                tableCmd.Parameters.AddWithValue("@id", cleanIdInput);
-                tableCmd.Parameters.AddWithValue("@date", newDate);
-                tableCmd.Parameters.AddWithValue("@quantity", newQuantity);
-
-                var rowsUpdated = tableCmd.ExecuteNonQuery();
-
-                if (rowsUpdated == 0)
-                {
-                    Console.WriteLine(
-                        "Something went wrong updating the rows. Nothing was updated. Please try again."
-                    );
-                }
-                else
-                {
-                    Console.WriteLine($"Successfully updated entry with Id {cleanIdInput}");
-                }
-            }
+            PerformDbOperation(
+                sql,
+                [new("@date", newDate), new("@quantity", newQuantity), new("@id", idInput)]
+            );
         }
 
         internal static void DeleteEntry()
@@ -272,30 +237,9 @@ namespace HabitLoggerLibrary
                 idInput = Console.ReadLine();
             }
 
-            using (var connection = new SqliteConnection(connectionString))
-            {
-                connection.Open();
+            var sql = "DELETE FROM drinking_water WHERE Id = @id";
 
-                var sql = "DELETE FROM drinking_water WHERE Id = @id";
-
-                SqliteCommand tableCmd = connection.CreateCommand();
-                tableCmd.CommandText = sql;
-
-                tableCmd.Parameters.AddWithValue("@id", cleanIdInput);
-
-                var rowsUpdated = tableCmd.ExecuteNonQuery();
-
-                if (rowsUpdated == 0)
-                {
-                    Console.WriteLine(
-                        "Something went wrong deleting the entry. Nothing was deleted. Please try again."
-                    );
-                }
-                else
-                {
-                    Console.WriteLine($"Successfully deleted entry with Id {cleanIdInput}");
-                }
-            }
+            PerformDbOperation(sql, [new("@id", idInput)]);
         }
 
         internal static void DeleteAllEntries()
@@ -317,26 +261,36 @@ namespace HabitLoggerLibrary
                 return;
             }
 
+            var sql = "DELETE FROM drinking_water";
+
+            PerformDbOperation(sql, []);
+        }
+
+        internal static void PerformDbOperation(string sql, SqlParameters parameters)
+        {
             using (var connection = new SqliteConnection(connectionString))
             {
                 connection.Open();
 
-                var sql = "DELETE FROM drinking_water";
-
                 SqliteCommand tableCmd = connection.CreateCommand();
                 tableCmd.CommandText = sql;
 
-                var rowsDeleted = tableCmd.ExecuteNonQuery();
+                foreach (var parameter in parameters)
+                {
+                    tableCmd.Parameters.AddWithValue(parameter.Key, parameter.Value);
+                }
 
-                if (rowsDeleted == 0)
+                var request = tableCmd.ExecuteNonQuery();
+
+                if (request == 0)
                 {
                     Console.WriteLine(
-                        "Something went wrong deleting all entries. Nothing was deleted. Please try again."
+                        "Something went wrong performing the operation. Nothing was changed. Please try again."
                     );
                 }
                 else
                 {
-                    Console.WriteLine($"Successfully deleted all entries.");
+                    Console.WriteLine($"Successfully completed operation.");
                 }
             }
         }
