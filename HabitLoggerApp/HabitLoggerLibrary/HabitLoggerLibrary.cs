@@ -107,25 +107,32 @@ namespace HabitLoggerLibrary
         internal static string GetDateInput()
         {
             Console.WriteLine(
-                "Please enter the date you want to log the habit on, in the format dd-mm-yy"
+                "Please enter the date you want to log the habit on, in the format dd-mm-yy. For today's date, enter 'today'."
             );
 
             string? dateInput = Console.ReadLine();
 
-            while (
-                !DateTime.TryParseExact(
-                    dateInput,
-                    "dd-MM-yy",
-                    new CultureInfo("en-US"),
-                    DateTimeStyles.None,
-                    out _
-                )
-            )
+            if (dateInput == "today")
             {
-                Console.WriteLine(
-                    "Invalid date or format (Format: dd-mm-yy). Please enter a date in the correct format."
-                );
-                dateInput = Console.ReadLine();
+                dateInput = DateTime.Today.ToString("dd-MM-yy", new CultureInfo("en-US"));
+            }
+            else
+            {
+                while (
+                    !DateTime.TryParseExact(
+                        dateInput,
+                        "dd-MM-yy",
+                        new CultureInfo("en-US"),
+                        DateTimeStyles.None,
+                        out _
+                    )
+                )
+                {
+                    Console.WriteLine(
+                        "Invalid date or format (Format: dd-mm-yy). Please enter a date in the correct format."
+                    );
+                    dateInput = Console.ReadLine();
+                }
             }
 
             return dateInput;
